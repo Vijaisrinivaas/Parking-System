@@ -2,11 +2,13 @@ import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import Button from '../../components/common/Button';
 import { sendOTP } from './authService';
+import { devLoginHints } from '../../seed/users';
 
 const Login: React.FC = () => {
   const navigate = useNavigate();
   const [phone, setPhone] = useState('');
   const [error, setError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
 
   const isValidPhone = /^[6-9]\d{9}$/.test(phone);
 
@@ -17,17 +19,25 @@ const Login: React.FC = () => {
       return;
     }
     setError('');
+    setSubmitting(true);
     try {
       await sendOTP({ phone });
       navigate('/otp', { state: { phone } });
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not send OTP');
+    } finally {
+      setSubmitting(false);
     }
+  };
+
+  const fillDevAccount = (p: string) => {
+    setPhone(p);
+    setError('');
   };
 
   return (
     <div className="min-h-screen flex">
-      {/* Left visual panel */}
+      {/* Left visual panel — unchanged */}
       <div className="hidden lg:flex lg:w-1/2 bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900 relative overflow-hidden">
         <div className="absolute inset-0 opacity-[0.07]">
           <div
@@ -148,11 +158,45 @@ const Login: React.FC = () => {
               fullWidth
               size="lg"
               className="mt-6"
-              disabled={phone.length !== 10}
+              disabled={phone.length !== 10 || submitting}
             >
-              Send OTP
+              {submitting ? 'Sending OTP…' : 'Send OTP'}
             </Button>
           </form>
+
+          {/* Dev-only quick-select accounts */}
+          {import.meta.env.DEV && (
+            <div className="mt-8 p-4 rounded-xl bg-amber-50 border border-amber-200">
+              <div className="flex items-center gap-2 mb-3">
+                <span className="text-[10px] font-bold text-amber-700 bg-amber-200 px-2 py-0.5 rounded">
+                  DEV
+                </span>
+                <p className="text-xs font-semibold text-amber-800">
+                  Test accounts (OTP: 123456)
+                </p>
+              </div>
+              <div className="space-y-1.5">
+                {devLoginHints.map((u) => (
+                  <button
+                    key={u.phone}
+                    type="button"
+                    onClick={() => fillDevAccount(u.phone)}
+                    className="w-full flex items-center justify-between text-left px-2.5 py-1.5 rounded-lg hover:bg-amber-100 transition-colors"
+                  >
+                    <div className="min-w-0">
+                      <p className="text-xs font-semibold text-amber-900 truncate">
+                        {u.name}
+                      </p>
+                      <p className="text-[10px] text-amber-700">{u.phone}</p>
+                    </div>
+                    <span className="text-[10px] font-bold text-amber-800 bg-white px-2 py-0.5 rounded shrink-0">
+                      {u.role.replace('_', ' ')}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
 
           <div className="mt-6 flex items-center gap-3">
             <div className="flex-1 h-px bg-gray-200" />

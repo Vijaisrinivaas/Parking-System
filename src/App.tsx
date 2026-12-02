@@ -1,11 +1,11 @@
 import React from 'react';
 import { BrowserRouter } from 'react-router-dom';
-import Home from './pages/Home';
+import AppRoutes from './routes/AppRoutes';
 
 const App: React.FC = () => {
   return (
     <BrowserRouter>
-      <Home />
+      <AppRoutes />
     </BrowserRouter>
   );
 };

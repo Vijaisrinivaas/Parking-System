@@ -94,7 +94,12 @@ const OTP: React.FC = () => {
             className="flex items-center gap-1 text-sm text-gray-500 hover:text-blue-600 mb-6 transition-colors"
           >
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M15 19l-7-7 7-7"
+              />
             </svg>
             Back
           </button>
@@ -112,9 +117,7 @@ const OTP: React.FC = () => {
               {otp.map((digit, i) => (
                 <input
                   key={i}
-                  ref={(el) => {
-                    inputs.current[i] = el;
-                  }}
+                  ref={(el) => {(inputs.current[i] = el)}}
                   type="text"
                   inputMode="numeric"
                   maxLength={1}
@@ -147,7 +150,9 @@ const OTP: React.FC = () => {
             {resendTimer > 0 ? (
               <span>
                 Resend OTP in{' '}
-                <span className="font-semibold text-gray-900">{resendTimer}s</span>
+                <span className="font-semibold text-gray-900">
+                  {resendTimer}s
+                </span>
               </span>
             ) : (
               <button

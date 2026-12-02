@@ -4,9 +4,27 @@ import Footer from '../components/layout/Footer';
 import Button from '../components/common/Button';
 import Badge from '../components/common/Badge';
 import Card from '../components/common/Card';
+import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../features/auth/useAuth';
+import { getRoleDashboard } from '../utils/roleRoutes';
 
 const Home: React.FC = () => {
   const [vehicleType, setVehicleType] = useState<'car' | 'bike'>('car');
+  const navigate = useNavigate();
+  const { isAuthenticated, user } = useAuth();
+
+  /**
+   * Every "go somewhere requiring login" action calls this.
+   * - If already logged in, send to the role dashboard.
+   * - Otherwise send to /login.
+   */
+  const goToAuth = () => {
+    if (isAuthenticated) {
+      navigate(getRoleDashboard(user?.role));
+    } else {
+      navigate('/login');
+    }
+  };
 
   return (
     <div className="min-h-screen bg-white font-sans antialiased">
@@ -14,7 +32,6 @@ const Home: React.FC = () => {
 
       {/* ─── HERO SECTION ─── */}
       <section className="relative overflow-hidden bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900">
-        {/* Decorative grid */}
         <div className="absolute inset-0 opacity-[0.07]">
           <div
             className="absolute inset-0"
@@ -26,13 +43,11 @@ const Home: React.FC = () => {
           />
         </div>
 
-        {/* Glow orbs */}
         <div className="absolute -top-32 -right-32 w-96 h-96 rounded-full bg-blue-500/20 blur-3xl" />
         <div className="absolute -bottom-32 -left-32 w-96 h-96 rounded-full bg-cyan-500/10 blur-3xl" />
 
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-24 lg:pt-24 lg:pb-32">
           <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
-            {/* Left: copy */}
             <div>
               <Badge variant="info" className="!bg-blue-500/20 !text-blue-200 mb-6">
                 <span className="w-2 h-2 rounded-full bg-emerald-400 mr-2 animate-pulse" />
@@ -63,20 +78,25 @@ const Home: React.FC = () => {
                       type="text"
                       placeholder="Enter area, landmark or site..."
                       className="flex-1 bg-transparent text-gray-900 placeholder-gray-400 text-sm focus:outline-none"
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') navigate('/search');
+                      }}
                     />
                   </div>
-                  <Button size="md" className="shrink-0">
+                  <Button size="md" className="shrink-0" onClick={() => navigate('/search')}>
                     <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                     </svg>
                     Search
                   </Button>
                 </div>
-                <div className="flex items-center gap-4 px-4 pt-2 pb-1">
+                <div className="flex items-center gap-4 px-4 pt-2 pb-1 flex-wrap">
                   <span className="text-xs text-gray-400 font-medium">Quick:</span>
                   {['Taramani', 'Perungudi', 'T. Nagar', 'Velachery'].map((area) => (
                     <button
                       key={area}
+                      type="button"
+                      onClick={() => navigate('/search')}
                       className="text-xs text-gray-500 hover:text-blue-600 font-medium transition-colors"
                     >
                       {area}
@@ -103,7 +123,6 @@ const Home: React.FC = () => {
             {/* Right: visual mockup */}
             <div className="relative hidden lg:block">
               <div className="relative bg-white rounded-3xl shadow-2xl overflow-hidden transform rotate-1 hover:rotate-0 transition-transform duration-500">
-                {/* App header */}
                 <div className="bg-gradient-to-r from-blue-600 to-blue-700 px-6 py-4">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
@@ -116,10 +135,10 @@ const Home: React.FC = () => {
                   </div>
                 </div>
 
-                {/* Vehicle toggle */}
                 <div className="px-6 pt-5">
                   <div className="flex gap-2 p-1 bg-gray-100 rounded-xl">
                     <button
+                      type="button"
                       onClick={() => setVehicleType('car')}
                       className={`flex-1 py-2 rounded-lg text-sm font-semibold transition-all ${
                         vehicleType === 'car' ? 'bg-white text-blue-600 shadow-sm' : 'text-gray-500'
@@ -128,6 +147,7 @@ const Home: React.FC = () => {
                       🚗 Car
                     </button>
                     <button
+                      type="button"
                       onClick={() => setVehicleType('bike')}
                       className={`flex-1 py-2 rounded-lg text-sm font-semibold transition-all ${
                         vehicleType === 'bike' ? 'bg-white text-blue-600 shadow-sm' : 'text-gray-500'
@@ -138,16 +158,17 @@ const Home: React.FC = () => {
                   </div>
                 </div>
 
-                {/* Parking cards */}
                 <div className="p-6 space-y-3">
                   {[
                     { name: 'Tidel Park Parking', area: 'Taramani', slots: 24, price: 30, rating: 4.8 },
                     { name: 'RMZ Millenia', area: 'Perungudi', slots: 8, price: 40, rating: 4.6 },
                     { name: 'Phoenix Marketcity', area: 'Velachery', slots: 45, price: 25, rating: 4.7 },
                   ].map((site) => (
-                    <div
+                    <button
+                      type="button"
                       key={site.name}
-                      className="flex items-center gap-3 p-3 rounded-xl border border-gray-100 hover:border-blue-200 hover:bg-blue-50/30 transition-colors cursor-pointer"
+                      onClick={() => navigate('/search')}
+                      className="w-full text-left flex items-center gap-3 p-3 rounded-xl border border-gray-100 hover:border-blue-200 hover:bg-blue-50/30 transition-colors cursor-pointer"
                     >
                       <div className="w-12 h-12 rounded-lg bg-gradient-to-br from-blue-100 to-cyan-100 flex items-center justify-center shrink-0">
                         <span className="text-xl">P</span>
@@ -163,16 +184,17 @@ const Home: React.FC = () => {
                         <p className="text-sm font-bold text-gray-900">₹{site.price}</p>
                         <p className="text-[10px] text-gray-400">/hour</p>
                       </div>
-                    </div>
+                    </button>
                   ))}
                 </div>
 
                 <div className="px-6 pb-6">
-                  <Button fullWidth size="md">Book Now</Button>
+                  <Button fullWidth size="md" onClick={() => navigate('/search')}>
+                    Book Now
+                  </Button>
                 </div>
               </div>
 
-              {/* Floating badge */}
               <div className="absolute -bottom-4 -left-4 bg-white rounded-xl shadow-xl p-4 flex items-center gap-3">
                 <div className="w-10 h-10 rounded-full bg-emerald-100 flex items-center justify-center">
                   <svg className="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -262,7 +284,12 @@ const Home: React.FC = () => {
                     </li>
                   ))}
                 </ul>
-                <Button variant={model.featured ? 'primary' : 'outline'} fullWidth className="mt-8">
+                <Button
+                  variant={model.featured ? 'primary' : 'outline'}
+                  fullWidth
+                  className="mt-8"
+                  onClick={() => navigate('/#owners')}
+                >
                   Learn More
                 </Button>
               </Card>
@@ -385,12 +412,13 @@ const Home: React.FC = () => {
               </div>
 
               <div className="mt-8 flex flex-wrap gap-3">
-                <Button>List Your Space</Button>
-                <Button variant="outline">View Pricing</Button>
+                <Button onClick={goToAuth}>List Your Space</Button>
+                <Button variant="outline" onClick={() => navigate('/#business')}>
+                  View Pricing
+                </Button>
               </div>
             </div>
 
-            {/* Earnings mockup */}
             <div className="relative">
               <div className="bg-gradient-to-br from-blue-600 to-indigo-700 rounded-3xl p-8 shadow-2xl">
                 <div className="flex items-center justify-between mb-6">
@@ -414,7 +442,6 @@ const Home: React.FC = () => {
                   </div>
                 </div>
 
-                {/* Chart bars */}
                 <div className="flex items-end gap-2 h-24">
                   {[40, 55, 45, 70, 60, 85, 75, 95, 80, 100, 90, 110].map((h, i) => (
                     <div
@@ -479,8 +506,12 @@ const Home: React.FC = () => {
               </div>
 
               <div className="mt-8 flex flex-wrap gap-3">
-                <Button>Talk to Sales</Button>
-                <Button variant="outline" className="!border-white/20 !text-white hover:!border-white/40 hover:!text-white">
+                <Button onClick={goToAuth}>Talk to Sales</Button>
+                <Button
+                  variant="outline"
+                  className="!border-white/20 !text-white hover:!border-white/40 hover:!text-white"
+                  onClick={() => navigate('/#business')}
+                >
                   View Enterprise Plans
                 </Button>
               </div>
@@ -514,7 +545,12 @@ const Home: React.FC = () => {
                     <p className="text-xs text-slate-400">This month's invoice</p>
                     <p className="text-white text-xl font-bold mt-1">₹1,24,500</p>
                   </div>
-                  <Button size="sm" variant="outline" className="!border-white/20 !text-white hover:!border-white/40">
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="!border-white/20 !text-white hover:!border-white/40"
+                    onClick={goToAuth}
+                  >
                     Download
                   </Button>
                 </div>
@@ -594,10 +630,19 @@ const Home: React.FC = () => {
             Join thousands of drivers finding verified parking across Chennai. Or list your space and start earning today.
           </p>
           <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-4">
-            <Button size="lg" className="!bg-white !text-blue-700 hover:!bg-blue-50">
+            <Button
+              size="lg"
+              className="!bg-white !text-blue-700 hover:!bg-blue-50"
+              onClick={goToAuth}
+            >
               Find Parking Now
             </Button>
-            <Button size="lg" variant="outline" className="!border-white/30 !text-white hover:!border-white/60 hover:!bg-white/10">
+            <Button
+              size="lg"
+              variant="outline"
+              className="border-white/30! text-white! hover:border-white/60! hover:bg-white/10!"
+              onClick={goToAuth}
+            >
               List Your Space
             </Button>
           </div>

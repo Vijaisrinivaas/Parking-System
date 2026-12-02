@@ -1,10 +1,16 @@
 // ============================================================================
 // AuthContext — V-Accel Parking Network
 // Global auth state provider. Persists user to localStorage.
-// Phase 1: authentication only (no role enforcement).
+// Phase 1: authentication only (no role enforcement — that's RoleRoute's job).
 // ============================================================================
 
-import React, { createContext, useCallback, useEffect, useMemo, useState } from 'react';
+import React, {
+  createContext,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
 import type { AuthState, User } from './authTypes';
 
 const STORAGE_KEY = 'v-accel.auth.user';
@@ -14,9 +20,13 @@ export interface AuthContextValue extends AuthState {
   logout: () => void;
 }
 
-export const AuthContext = createContext<AuthContextValue | undefined>(undefined);
+export const AuthContext = createContext<AuthContextValue | undefined>(
+  undefined
+);
 
-export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
+  children,
+}) => {
   const [user, setUserState] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
 

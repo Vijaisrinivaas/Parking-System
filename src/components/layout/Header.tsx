@@ -1,13 +1,22 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import Button from '../common/Button';
+import Badge from '../common/Badge';
 import { useAuth } from '../../features/auth/useAuth';
 import { getRoleDashboard } from '../../utils/roleRoutes';
+import type { Role } from '../../features/auth/authTypes';
+
+const roleBadgeVariant = (role: Role | undefined): 'info' | 'warning' | 'success' => {
+  if (role === 'SUPER_ADMIN') return 'warning';
+  if (role === 'ADMIN') return 'info';
+  return 'success';
+};
 
 const Header: React.FC = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const navigate = useNavigate();
+  const goToAuth = () => navigate('/login');
   const { user, isAuthenticated, logout } = useAuth();
 
   const navLinks = [
@@ -35,9 +44,7 @@ const Header: React.FC = () => {
               <span className="text-white font-bold text-lg">V</span>
             </div>
             <div className="flex flex-col leading-tight">
-              <span className="text-gray-900 font-bold text-lg tracking-tight">
-                V-Accel
-              </span>
+              <span className="text-gray-900 font-bold text-lg tracking-tight">V-Accel</span>
               <span className="text-[10px] text-gray-500 font-medium tracking-widest uppercase">
                 Parking Network
               </span>
@@ -67,53 +74,45 @@ const Header: React.FC = () => {
           <div className="hidden lg:flex items-center gap-3">
             {!isAuthenticated ? (
               <>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => navigate('/login')}
-                >
-                  Sign In
-                </Button>
-                <Button size="sm" onClick={() => navigate('/login')}>
-                  Get Started
-                </Button>
+                <Button variant="ghost" size="sm" onClick={goToAuth}>Sign In</Button>
+                <Button size="sm" onClick={goToAuth}>Get Started</Button>
               </>
             ) : (
               <div className="relative">
                 <button
                   onClick={() => setUserMenuOpen((v) => !v)}
-                  className="flex items-center gap-2 px-2 py-1.5 rounded-xl hover:bg-gray-50 transition-colors"
+                  className="flex items-center gap-3 px-2.5 py-1.5 rounded-xl hover:bg-gray-50 transition-colors"
                 >
-                  <div className="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center">
-                    <span className="text-blue-700 font-semibold text-sm">
+                  <div className="w-9 h-9 rounded-full bg-gradient-to-br from-blue-500 to-blue-700 flex items-center justify-center shadow-sm">
+                    <span className="text-white font-bold text-sm">
                       {(user?.name?.[0] || 'U').toUpperCase()}
                     </span>
                   </div>
-                  <div className="text-left">
-                    <p className="text-sm font-semibold text-gray-900 leading-tight">
-                      {user?.name}
-                    </p>
-                    <p className="text-[10px] text-gray-500 leading-tight">
-                      {user?.role.replace('_', ' ')}
-                    </p>
+                  <div className="flex items-center gap-2">
+                    <p className="text-sm font-semibold text-gray-900">{user?.name}</p>
+                    {user?.role && (
+                      <Badge variant={roleBadgeVariant(user.role)}>
+                        {user.role.replace('_', ' ')}
+                      </Badge>
+                    )}
                   </div>
-                  <svg
-                    className="w-4 h-4 text-gray-400"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M19 9l-7 7-7-7"
-                    />
+                  <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
                   </svg>
                 </button>
 
                 {userMenuOpen && (
                   <div className="absolute right-0 mt-2 w-56 bg-white rounded-xl shadow-lg border border-gray-100 py-2">
+                    <div className="px-4 py-2 border-b border-gray-100">
+                      <p className="text-sm font-semibold text-gray-900">{user?.name}</p>
+                      {user?.role && (
+                        <div className="mt-1">
+                          <Badge variant={roleBadgeVariant(user.role)}>
+                            {user.role.replace('_', ' ')}
+                          </Badge>
+                        </div>
+                      )}
+                    </div>
                     {dashboardLink && (
                       <Link
                         to={dashboardLink}
@@ -131,13 +130,22 @@ const Header: React.FC = () => {
                       My Profile
                     </Link>
                     {user?.role === 'DRIVER' && (
-                      <Link
-                        to="/my-bookings"
-                        onClick={() => setUserMenuOpen(false)}
-                        className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"
-                      >
-                        My Bookings
-                      </Link>
+                      <>
+                        <Link
+                          to="/my-vehicles"
+                          onClick={() => setUserMenuOpen(false)}
+                          className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"
+                        >
+                          My Vehicles
+                        </Link>
+                        <Link
+                          to="/my-bookings"
+                          onClick={() => setUserMenuOpen(false)}
+                          className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"
+                        >
+                          My Bookings
+                        </Link>
+                      </>
                     )}
                     <div className="my-1 border-t border-gray-100" />
                     <button
@@ -157,26 +165,11 @@ const Header: React.FC = () => {
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             aria-label="Toggle menu"
           >
-            <svg
-              className="w-6 h-6"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
+            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               {mobileMenuOpen ? (
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M6 18L18 6M6 6l12 12"
-                />
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
               ) : (
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M4 6h16M4 12h16M4 18h16"
-                />
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
               )}
             </svg>
           </button>
@@ -204,34 +197,29 @@ const Header: React.FC = () => {
                   Dashboard
                 </Link>
               )}
-
               {!isAuthenticated ? (
                 <div className="flex gap-2 mt-3 pt-3 border-t border-gray-100">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    fullWidth
-                    onClick={() => navigate('/login')}
-                  >
-                    Sign In
-                  </Button>
-                  <Button
-                    size="sm"
-                    fullWidth
-                    onClick={() => navigate('/login')}
-                  >
-                    Get Started
-                  </Button>
+                  <Button variant="outline" size="sm" fullWidth onClick={goToAuth}>Sign In</Button>
+                  <Button size="sm" fullWidth onClick={goToAuth}>Get Started</Button>
                 </div>
               ) : (
                 <div className="mt-3 pt-3 border-t border-gray-100 space-y-1">
-                  <div className="px-3 py-2 rounded-lg bg-gray-50">
-                    <p className="text-sm font-semibold text-gray-900">
-                      {user?.name}
-                    </p>
-                    <p className="text-xs text-gray-500">
-                      {user?.role.replace('_', ' ')}
-                    </p>
+                  <div className="px-3 py-2.5 rounded-lg bg-gray-50 flex items-center gap-3">
+                    <div className="w-9 h-9 rounded-full bg-gradient-to-br from-blue-500 to-blue-700 flex items-center justify-center shrink-0">
+                      <span className="text-white font-bold text-sm">
+                        {(user?.name?.[0] || 'U').toUpperCase()}
+                      </span>
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-semibold text-gray-900 truncate">{user?.name}</p>
+                      {user?.role && (
+                        <div className="mt-0.5">
+                          <Badge variant={roleBadgeVariant(user.role)}>
+                            {user.role.replace('_', ' ')}
+                          </Badge>
+                        </div>
+                      )}
+                    </div>
                   </div>
                   <Link
                     to="/profile"
@@ -241,13 +229,22 @@ const Header: React.FC = () => {
                     My Profile
                   </Link>
                   {user?.role === 'DRIVER' && (
-                    <Link
-                      to="/my-bookings"
-                      onClick={() => setMobileMenuOpen(false)}
-                      className="block px-3 py-2.5 text-sm text-gray-700 hover:bg-gray-50 rounded-lg"
-                    >
-                      My Bookings
-                    </Link>
+                    <>
+                      <Link
+                        to="/my-vehicles"
+                        onClick={() => setMobileMenuOpen(false)}
+                        className="block px-3 py-2.5 text-sm text-gray-700 hover:bg-gray-50 rounded-lg"
+                      >
+                        My Vehicles
+                      </Link>
+                      <Link
+                        to="/my-bookings"
+                        onClick={() => setMobileMenuOpen(false)}
+                        className="block px-3 py-2.5 text-sm text-gray-700 hover:bg-gray-50 rounded-lg"
+                      >
+                        My Bookings
+                      </Link>
+                    </>
                   )}
                   <button
                     onClick={handleLogout}
