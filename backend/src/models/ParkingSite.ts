@@ -1,0 +1,22 @@
+import mongoose, { Schema } from 'mongoose';
+
+const siteSchema = new Schema({
+  id: { type: String, required: true, unique: true },
+  name: { type: String, required: true },
+  address: { type: String, required: true },
+  latitude: { type: Number, required: true },
+  longitude: { type: Number, required: true },
+  openingTime: { type: String, required: true },
+  closingTime: { type: String, required: true },
+  status: { type: String, enum: ['ACTIVE', 'INACTIVE'], default: 'INACTIVE' },
+  description: String,
+  providerId: { type: String, ref: 'Provider', required: true },
+  area: { type: String, required: true },
+  city: { type: String, required: true },
+  operatingModel: { type: String, enum: ['NETWORK_PARTNER', 'MANAGED_PARTNER', 'FULLY_MANAGED'], required: true },
+  vehicleTypes: [{ type: String, enum: ['TWO_WHEELER', 'CAR', 'SUV', 'EV'] }],
+  verificationStatus: { type: String, enum: ['PENDING', 'UNDER_REVIEW', 'APPROVED', 'REJECTED', 'SUSPENDED'], default: 'PENDING' },
+  submittedAt: Date,
+}, { timestamps: true });
+
+export const ParkingSite = (mongoose.models.ParkingSite as mongoose.Model<any>) || mongoose.model<any>('ParkingSite', siteSchema);
