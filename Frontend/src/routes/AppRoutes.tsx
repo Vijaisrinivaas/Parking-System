@@ -1,6 +1,10 @@
 import React from 'react';
 import { Routes, Route } from 'react-router-dom';
 import Home from '../pages/Home';
+import ForOwners from '../pages/ForOwners';
+import ForBusiness from '../pages/ForBusiness';
+import HowItWorks from '../pages/HowItWorks';
+
 import SearchParking from '../pages/SearchParking';
 import ParkingDetails from '../pages/ParkingDetails';
 import SelectSlot from '../pages/SelectSlot';
@@ -38,6 +42,10 @@ const AppRoutes: React.FC = () => {
     <Routes>
       {/* Public */}
       <Route path="/" element={<Home />} />
+      <Route path="/owners" element={<ForOwners />} />
+      <Route path="/business" element={<ForBusiness />} />
+      <Route path="/how-it-works" element={<HowItWorks />} />
+
       <Route path="/search" element={<SearchParking />} />
       <Route path="/parking/:id" element={<ParkingDetails />} />
       <Route path="/select-slot/:id" element={<SelectSlot />} />

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import Header from '../components/layout/Header';
+import PublicNavbar from '../components/layout/PublicNavbar';
 import Footer from '../components/layout/Footer';
 import Button from '../components/common/Button';
 import Badge from '../components/common/Badge';
@@ -61,7 +61,7 @@ const Home: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-white font-sans antialiased">
-      <Header />
+      <PublicNavbar />
 
       {/* ─── HERO SECTION ─── */}
       <section className="relative overflow-hidden bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900">
@@ -662,7 +662,7 @@ const Home: React.FC = () => {
           <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-4">
             <Button
               size="lg"
-              className="!bg-white !text-blue-700 hover:!bg-blue-50"
+              className="!bg-white !text-blue-700 !font-semibold shadow-lg shadow-black/10 transition-all duration-200 hover:!bg-blue-50 hover:-translate-y-0.5 hover:shadow-2xl hover:shadow-black/20 active:translate-y-0 active:shadow-lg"
               onClick={goToAuth}
             >
               Find Parking Now
@@ -670,7 +670,7 @@ const Home: React.FC = () => {
             <Button
               size="lg"
               variant="outline"
-              className="border-white/30! text-white! hover:border-white/60! hover:bg-white/10!"
+              className="!border-white/40 !bg-transparent !text-white !font-semibold transition-all duration-200 hover:!bg-white/15 hover:!border-white/80 hover:-translate-y-0.5 hover:scale-[1.02] hover:shadow-xl hover:shadow-black/20 active:translate-y-0 active:scale-100 active:shadow-md"
               onClick={goToAuth}
             >
               List Your Space

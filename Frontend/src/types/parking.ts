@@ -1,7 +1,5 @@
 // ============================================================================
 // Centralized Parking Types — Phase 4
-// Re-exports existing Phase 3 types so nothing duplicates.
-// New Phase 4 types (Approval, Provider, Pricing, OperatingModel) live here.
 // ============================================================================
 
 export type {
@@ -20,13 +18,11 @@ export type {
 
 import type { VehicleType } from '../features/parking/parkingTypes';
 
-// Operating models from the blueprint
 export type OperatingModel =
   | 'NETWORK_PARTNER'
   | 'MANAGED_PARTNER'
   | 'FULLY_MANAGED';
 
-// Site approval workflow
 export type ApprovalStatus =
   | 'PENDING'
   | 'UNDER_REVIEW'
@@ -34,21 +30,52 @@ export type ApprovalStatus =
   | 'REJECTED'
   | 'SUSPENDED';
 
-// Provider = a company, owner, operator, or contractor listing parking
+export type ProviderKycStatus =
+  | 'PENDING'
+  | 'UNDER_REVIEW'
+  | 'APPROVED'
+  | 'REJECTED';
+
+export type ProviderStatus = 'ACTIVE' | 'INACTIVE' | 'SUSPENDED';
+
+export type ProviderType =
+  | 'COMPANY'
+  | 'PROPERTY_OWNER'
+  | 'APARTMENT'
+  | 'CONTRACTOR'
+  | 'INDIVIDUAL';
+
+// Full provider record (as returned by backend)
 export interface ParkingProvider {
   id: string;
   name: string;
-  type: 'COMPANY' | 'PROPERTY_OWNER' | 'APARTMENT' | 'CONTRACTOR' | 'INDIVIDUAL';
+  type: ProviderType;
+  ownerUserId?: string | null;
   contactName: string;
   contactPhone: string;
   contactEmail?: string;
   kycStatus: ProviderKycStatus;
+  status: ProviderStatus;
   createdAt: string;
+  updatedAt?: string;
 }
 
-export type ProviderKycStatus = 'PENDING' | 'UNDER_REVIEW' | 'APPROVED' | 'REJECTED';
+// Input for creating a provider (POST body)
+export interface CreateProviderInput {
+  name: string;
+  type: ProviderType;
+  ownerUserId?: string | null;
+  contactName: string;
+  contactPhone: string;
+  contactEmail?: string;
+  kycStatus?: ProviderKycStatus;
+  status?: ProviderStatus;
+}
 
-// Pricing rule per blueprint (site + vehicle + time band + day type)
+// Input for updating (PATCH body) — everything optional
+export type UpdateProviderInput = Partial<CreateProviderInput>;
+
+// Pricing
 export type DayType = 'WEEKDAY' | 'WEEKEND' | 'HOLIDAY';
 export type TimeBand = 'MORNING' | 'AFTERNOON' | 'EVENING' | 'NIGHT' | 'FULL_DAY';
 
